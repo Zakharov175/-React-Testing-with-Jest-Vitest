@@ -1,0 +1,101 @@
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { routesConfig } from "./RoutesConfig";
+import { render, screen } from "@testing-library/react";
+import { AppWithRoutes } from "./AppWithRoutes";
+import userEvent from "@testing-library/user-event";
+
+vi.mock("./Routes/Home", () => ({
+  Home: () => <div data-testid="HomeMock" />,
+}));
+
+vi.mock("./Routes/About", () => ({
+  About: () => <div data-testid="AboutMock" />,
+}));
+
+vi.mock("./Routes/PageNotFound", () => ({
+  PageNotFound: () => <div data-testid="PageNotFoundMock" />,
+}));
+
+vi.mock("./Routes/Post", () => ({
+  Post: () => <div data-testid="PostMock" />,
+}));
+
+vi.mock("./Routes/Posts", () => ({
+  Posts: () => <div data-testid="PostsMock" />,
+}));
+
+describe("Routes config tests", () => {
+  it("Should load the home component first", () => {
+    const route = "/";
+    const router = createMemoryRouter(routesConfig, {
+      initialEntries: [route],
+    });
+    render(<RouterProvider router={router} />);
+    const home = screen.getByTestId("HomeMock");
+    expect(home).toBeInTheDocument();
+  });
+
+  it("Should load the about component on about route", () => {
+    const route = "/about";
+    const router = createMemoryRouter(routesConfig, {
+      initialEntries: [route],
+    });
+    render(<RouterProvider router={router} />);
+
+    const about = screen.getByTestId("AboutMock");
+    expect(about).toBeInTheDocument();
+  });
+
+  it("Should load the not found component on invalid route", () => {
+    const route = "/notSupported";
+    const router = createMemoryRouter(routesConfig, {
+      initialEntries: [route],
+    });
+    render(<RouterProvider router={router} />);
+
+    const pageNotFound = screen.getByTestId("PageNotFoundMock");
+    expect(pageNotFound).toBeInTheDocument();
+  });
+
+  it("Should load the Post component on post route", () => {
+    const route = "/post/2";
+    const router = createMemoryRouter(routesConfig, {
+      initialEntries: [route],
+    });
+    render(<RouterProvider router={router} />);
+
+    const post = screen.getByTestId("PostMock");
+    expect(post).toBeInTheDocument();
+  });
+  describe("Navbar navigation test", () => {
+    //mock request in order to test
+    // global["Request"] = vi.fn().mockImplementation(() => ({
+    //   signal: {
+    //     removeEventListener: () => {},
+    //     addEventListener: () => {},
+    //   },
+    // }));
+
+    it("show home component on home click", async () => {
+      render(<AppWithRoutes />);
+      const user = userEvent.setup();
+      const homeButton = screen.getByText("Home");
+
+      await user.click(homeButton);
+
+      const home = screen.getByTestId("HomeMock");
+      expect(home).toBeInTheDocument();
+    });
+
+    it("show about component on home click", async () => {
+      render(<AppWithRoutes />);
+      const user = userEvent.setup();
+      const homeButton = screen.getByText("About");
+
+      await user.click(homeButton);
+
+      const home = screen.getByTestId("AboutMock");
+      expect(home).toBeInTheDocument();
+    });
+  });
+});
