@@ -9,7 +9,6 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
-    "testjest": "jest",
     "coverage": "vitest run --coverage",
     "test-file": "vitest src/components/5Doubles/2SimpleMocks/Post.test.tsx"
   },
